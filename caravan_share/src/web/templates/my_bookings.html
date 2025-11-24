@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>나의 예약 내역 - CaravanShare</title>
+    <link rel="stylesheet" href="../../static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .bookings-container { max-width: 1000px; margin: 50px auto; padding: 20px; }
+        .bookings-container h2 { font-size: 30px; color: #333; margin-bottom: 30px; text-align: center; }
+        
+        .booking-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .booking-card-image {
+            width: 150px;
+            height: 120px; /* 상세 페이지 이미지와의 통일을 위해 height 조정 */
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .booking-details {
+            flex-grow: 1;
+        }
+
+        .booking-details h3 {
+            font-size: 22px;
+            margin-top: 0;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .booking-details p {
+            font-size: 15px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .booking-actions {
+            text-align: right;
+        }
+
+        .booking-actions .btn-cancel {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+
+        .booking-actions .btn-cancel:hover {
+            background-color: #c82333;
+        }
+
+        .status-badge {
+            color: green;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><a href="/" style="text-decoration:none; color:#1273E4;">CaravanShare</a></div>
+        <nav>
+            <ul>
+                <li><a href="/">홈</a></li>
+                {% if user and user.is_host %}
+                <li><a href="{{ url_for('host_dashboard') }}" style="color:#007bff; font-weight:bold;">호스트 대시보드</a></li>
+                {% endif %}
+                <li><a href="/inquiry/list">고객센터</a></li> 
+            </ul>
+        </nav>
+        
+        <div class="auth-buttons">
+            {% if user and not user.is_host %}
+            <form method="POST" action="{{ url_for('become_host') }}" style="display:inline; margin-right: 15px;">
+                <button type="submit" class="btn-signup" style="background:#007bff;">호스트 신청</button>
+            </form>
+            {% endif %}
+
+            {% if user %}
+                <span class="user-welcome">{{ user.name }}님</span>
+                <button onclick="location.href='{{ url_for('my_bookings') }}'" class="btn-login">내 예약</button>
+                <button onclick="location.href='{{ url_for('logout') }}'" class="btn-signup btn-logout">로그아웃</button>
+            {% else %}
+                <button onclick="location.href='{{ url_for('login') }}'" class="btn-login">로그인</button>
+                <button onclick="location.href='{{ url_for('signup') }}'" class="btn-signup">회원가입</button>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="bookings-container">
+        <h2>나의 예약 내역</h2>
+        
+        {% if bookings %}
+            {% for item in bookings %}
+            <div class="booking-card">
+                
+                <img src="{{ url_for('static', filename='images/caravan-' ~ item.caravan.id ~ '.jpg') }}" class="booking-card-image" alt="카라반">
+                
+                <div class="booking-details">
+                    <h3>{{ item.caravan.name }}</h3>
+                    <p><i class="far fa-calendar-alt"></i> 예약 기간: {{ item.reservation.start_date }} ~ {{ item.reservation.end_date }}</p>
+                    <p style="font-weight: bold; color: #1273E4;">총 금액: ₩{{ "{:,}".format(item.reservation.total_price) }}</p>
+                </div>
+                
+                <div class="booking-actions">
+                    <span class="status-badge">✅ 예약 확정</span>
+                    <form method="POST" action="{{ url_for('cancel_booking', reservation_id=item.reservation.id) }}" onsubmit="return confirm('정말 예약을 취소하시겠습니까?');">
+                        <button type="submit" class="btn-cancel">예약 취소</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-ticket-alt fa-3x" style="margin-bottom: 20px; color: #ddd;"></i>
+                <p>아직 예약된 여행이 없습니다.</p>
+                <a href="{{ url_for('index') }}" style="color: #1273E4; text-decoration: none; font-weight: bold;">여행 떠나기 &rarr;</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <footer style="text-align: center; padding: 40px; background: #333; color: white; margin-top: 50px;">
+        <p>&copy; 2025 CaravanShare. All rights reserved.</p>
+    </footer>
+</body>
+</html>

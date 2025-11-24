@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>카라반 {{ '수정' if caravan else '등록' }} - CaravanShare</title>
+    <link rel="stylesheet" href="../../static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .form-container {
+            max-width: 600px;
+            margin: 80px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        .form-container h2 {
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .form-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        .form-group input[type="text"],
+        .form-group input[type="number"],
+        .form-group input[type="file"] { /* 파일 입력 필드 추가 */
+            width: calc(100% - 24px); 
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        .price-people {
+            display: flex;
+            gap: 20px;
+        }
+        .price-people .form-group {
+            flex: 1;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background-color: #1273E4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s ease;
+        }
+        .btn-submit:hover {
+            background-color: #0d5bb5;
+        }
+        .btn-back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            text-decoration: none;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><a href="/" style="text-decoration:none; color:#1273E4;">CaravanShare</a></div>
+    </header>
+
+    <div class="form-container">
+        <h2>새 카라반 {{ '등록' if not caravan else '수정' }}</h2>
+        
+        <form method="POST" 
+              action="{{ url_for('host_caravan_form') if not caravan else url_for('host_caravan_edit', caravan_id=caravan.id) }}" 
+              enctype="multipart/form-data">
+              
+            <div class="form-group">
+                <label for="name">카라반 이름</label>
+                <input type="text" id="name" name="name" value="{{ caravan.name if caravan else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="location">위치 (예: 강원도 양양)</label>
+                <input type="text" id="location" name="location" value="{{ caravan.location if caravan else '' }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="image">카라반 이미지 (JPG, PNG, GIF)</label>
+                <input type="file" id="image" name="image" accept=".png, .jpg, .jpeg, .gif" {% if not caravan %} required {% endif %}>
+                {% if caravan and caravan.image_filename %}
+                    <small style="color: green;">현재 파일: {{ caravan.image_filename }} (새 파일 선택 시 교체)</small>
+                {% endif %}
+            </div>
+
+            <div class="price-people">
+                <div class="form-group">
+                    <label for="price_per_day">1일 요금 (원)</label>
+                    <input type="number" id="price_per_day" name="price_per_day" value="{{ caravan.price_per_day if caravan else '' }}" required min="0">
+                </div>
+                <div class="form-group">
+                    <label for="max_people">최대 인원</label>
+                    <input type="number" id="max_people" name="max_people" value="{{ caravan.max_people if caravan else '' }}" required min="1">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-submit">{% if caravan %}수정 완료{% else %}등록하기{% endif %}</button>
+            <a href="{{ url_for('host_dashboard') }}" class="btn-back">← 대시보드로 돌아가기</a>
+        </form>
+    </div>
+</body>
+</html>

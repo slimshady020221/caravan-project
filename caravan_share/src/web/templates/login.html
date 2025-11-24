@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>로그인 - CaravanShare</title>
+    <link rel="stylesheet" href="../static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .auth-container { max-width: 400px; margin: 60px auto; padding: 40px; background: white; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; }
+        .auth-container h2 { margin-bottom: 30px; color: #333; }
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 8px; color: #666; font-size: 14px; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        .btn-submit { width: 100%; padding: 15px; background-color: #1273E4; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 20px; }
+        .divider { border-top: 1px solid #eee; margin: 30px 0 20px; position: relative; }
+        .divider span { background: white; padding: 0 10px; color: #999; font-size: 12px; position: absolute; top: -8px; left: 50%; transform: translateX(-50%); }
+        
+        /* 소셜 로그인 버튼 스타일 */
+        .social-btn { width: 100%; padding: 12px; border: none; border-radius: 8px; margin-bottom: 10px; cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; font-size: 13.3px;}
+        .btn-google { background-color: #fff; border: 1px solid #ddd; color: #333; }
+        .btn-kakao { background-color: #FEE500; color: #000; }
+        .btn-naver { background-color: #03C75A; color: white; }
+        
+        .link-text { font-size: 14px; color: #666; margin-top: 20px; }
+        .link-text a { color: #1273E4; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><a href="/" style="text-decoration:none; color:#1273E4;">CaravanShare</a></div>
+    </header>
+
+    <div class="auth-container">
+        <h2>로그인</h2>
+        <form action="/login" method="POST">
+            <div class="form-group">
+                <label>이메일 (아이디)</label>
+                <input type="email" name="email" required placeholder="example@email.com">
+            </div>
+            <div class="form-group">
+                <label>비밀번호</label>
+                <input type="password" name="password" required placeholder="비밀번호 입력">
+            </div>
+            <button type="submit" class="btn-submit">로그인</button>
+        </form>
+
+        <div class="divider"><span>또는 간편 로그인</span></div>
+
+        <a href="/login/google" class="social-btn btn-google"><i class="fab fa-google"></i> 구글로 시작하기</a>
+        <a href="/login/kakao" class="social-btn btn-kakao"><i class="fas fa-comment"></i> 카카오로 시작하기</a>
+        <a href="/login/naver" class="social-btn btn-naver"><i class="fas fa-n"></i> 네이버로 시작하기</a>
+
+        <p class="link-text">아직 계정이 없으신가요? <a href="/signup">회원가입</a></p>
+    </div>
+</body>
+</html>

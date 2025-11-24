@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>CaravanShare - 카라반 공유 플랫폼</title>
+    <link rel="stylesheet" href="../static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-fontawesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="logo"><a href="/" style="text-decoration:none; color:#1273E4;">CaravanShare</a></div>
+        <nav>
+            <ul>
+                <li><a href="/">홈</a></li>
+                {% if user and user.is_host %}
+                <li><a href="{{ url_for('host_dashboard') }}" style="color:#007bff; font-weight:bold;">호스트 대시보드</a></li>
+                {% endif %}
+                <li><a href="/inquiry/list">고객센터</a></li> 
+            </ul>
+        </nav>
+        
+        <div class="auth-buttons">
+            {% if user and not user.is_host %}
+            <form method="POST" action="{{ url_for('become_host') }}" style="display:inline; margin-right: 15px;">
+                <button type="submit" class="btn-signup" style="background:#007bff;">호스트 신청</button>
+            </form>
+            {% endif %}
+
+            {% if user %}
+                <span class="user-welcome">{{ user.name }}님</span>
+                <button onclick="location.href='{{ url_for('my_bookings') }}'" class="btn-login">내 예약</button>
+                <button onclick="location.href='{{ url_for('logout') }}'" class="btn-signup btn-logout">로그아웃</button>
+            {% else %}
+                <button onclick="location.href='{{ url_for('login') }}'" class="btn-login">로그인</button>
+                <button onclick="location.href='{{ url_for('signup') }}'" class="btn-signup">회원가입</button>
+            {% endif %}
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>당신의 다음 여행, CaravanShare와 함께</h1>
+        <p>잊지 못할 추억을 만들 카라반을 찾아보세요!</p>
+        
+        <div class="search-container">
+            <form method="GET" action="{{ url_for('index') }}" style="display: flex; gap: 15px; align-items: center; width: 100%;">
+                <div class="search-group">
+                    <label>여행지 검색</label>
+                    <input type="text" name="location" placeholder="어디로 떠날까요?" value="{{ request.args.get('location', '') }}">
+                </div>
+                <div class="search-group">
+                    <label>인원 수</label>
+                    <input type="number" name="max_people" placeholder="2" min="1" value="{{ request.args.get('max_people', '') }}">
+                </div>
+                <button type="submit" class="search-btn" style="height: 48px; margin-top: 15px;">
+                    <i class="fas fa-search"></i> 검색
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <section class="recommendation">
+        <h2>이런 카라반은 어때요?</h2>
+        <div class="caravan-list">
+            {% for caravan in caravans %}
+            <a href="{{ url_for('caravan_detail', caravan_id=caravan.id) }}" style="text-decoration: none; color: inherit;">
+                <div class="caravan-card">
+                    <img src="{{ url_for('static', filename='images/' + caravan.image_filename) }}" alt="{{ caravan.name }}">
+                    <div class="card-info">
+                        <h3>{{ caravan.name }}</h3>
+                        <p>{{ caravan.location }} | 최대 {{ caravan.max_people }}인</p>
+                        <span class="price">₩{{ "{:,}".format(caravan.price_per_day) }} / 박</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    
+    <footer style="text-align: center; padding: 40px; background: #333; color: white; margin-top: 50px;">
+        <p>&copy; 2025 CaravanShare. All rights reserved.</p>
+    </footer>
+    
+    <script src="../static/js/main.js"></script> 
+</body>
+</html>

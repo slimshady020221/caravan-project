@@ -1,0 +1,9 @@
+Flask
+Flask-SQLAlchemy
+SQLAlchemy
+Werkzeug
+requests
+authlib
+gunicorn
+psycopg2-binary 
+python-dotenv # 환경 변수 사용을 위해 추가

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>호스트 대시보드 - CaravanShare</title>
+    <link rel="stylesheet" href="../../static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .host-container { max-width: 1000px; margin: 40px auto; padding: 20px; }
+        .host-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .btn-new-caravan { background-color: #28a745; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: bold; }
+        
+        .caravan-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.08); margin-top: 20px;}
+        .caravan-table th, .caravan-table td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+        .caravan-table th { background-color: #f8f9fa; font-weight: bold; color: #555; }
+        
+        .btn-edit { background: #ffc107; color: #333; padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; margin-right: 5px; }
+        .btn-delete { background: #dc3545; color: white; padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; }
+        .caravan-thumb { width: 80px; height: 60px; object-fit: cover; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><a href="/">CaravanShare</a></div>
+    </header>
+
+    <div class="host-container">
+        <div class="host-header">
+            <h2>🏠 {{ user.name }}님의 카라반 관리</h2>
+            <a href="{{ url_for('host_caravan_form') }}" class="btn-new-caravan">
+                <i class="fas fa-plus"></i> 새 카라반 등록
+            </a>
+        </div>
+        
+        {% if caravans %}
+        <table class="caravan-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>사진</th>
+                    <th>이름 / 위치</th>
+                    <th>요금 / 인원</th>
+                    <th>상태</th>
+                    <th>관리</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for caravan in caravans %}
+                <tr>
+                    <td>{{ caravan.id }}</td>
+                    <td>
+                        <img src="{{ url_for('static', filename='images/' + caravan.image_filename) }}" 
+                             alt="{{ caravan.name }}" class="caravan-thumb">
+                    </td>
+                    <td>
+                        <strong>{{ caravan.name }}</strong><br>
+                        <small>{{ caravan.location }}</small>
+                    </td>
+                    <td>
+                        ₩{{ "{:,}".format(caravan.price_per_day | int) }} / 박<br>
+                        최대 {{ caravan.max_people }}인
+                    </td>
+                    <td>
+                        <span style="color: {% if caravan.status == 'available' %}green{% else %}orange{% endif %};">
+                            {{ caravan.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('host_caravan_edit', caravan_id=caravan.id) }}">
+                            <button class="btn-edit">수정</button>
+                        </a>
+                        <form method="POST" action="{{ url_for('host_caravan_delete', caravan_id=caravan.id) }}" 
+                              style="display:inline;" onsubmit="return confirm('정말 삭제하시겠습니까?');">
+                            <button type="submit" class="btn-delete">삭제</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="text-align: center; color: #666; padding: 50px; background: white; border-radius: 12px; margin-top: 20px;">
+            아직 등록된 카라반이 없습니다. 지금 바로 등록하세요!
+        </p>
+        {% endif %}
+    </div>
+</body>
+</html>

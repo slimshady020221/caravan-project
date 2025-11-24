@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ caravan.name }} - CaravanShare</title>
+    <link rel="stylesheet" href="../../static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .detail-container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; display: flex; gap: 40px; }
+        .content-area { flex: 2; }
+        .booking-area { flex: 1; }
+        
+        .caravan-img { width: 100%; height: 500px; object-fit: cover; border-radius: 16px; margin-bottom: 30px; }
+        .info-header h1 { font-size: 32px; margin-bottom: 10px; }
+        .location { color: #666; font-size: 16px; margin-bottom: 30px; }
+        
+        .facility-list { display: flex; gap: 20px; margin: 30px 0; padding: 20px; background: #f8f9fa; border-radius: 12px; }
+        .facility-item { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; color: #555; }
+        
+        .sticky-box { position: sticky; top: 40px; border: 1px solid #ddd; border-radius: 16px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); background: white;}
+        .price-tag { font-size: 24px; font-weight: bold; color: #1273E4; margin-bottom: 20px; display: block; }
+        
+        input[type="date"] { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-family: inherit; font-size: 16px;}
+        .btn-book { width: 100%; padding: 15px; background-color: #1273E4; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        .btn-book:hover { background-color: #0d5bb5; }
+
+        /* 리뷰 섹션 스타일 */
+        .reviews-section { margin-top: 60px; border-top: 1px solid #eee; padding-top: 40px; }
+        .review-card { display: flex; gap: 20px; margin-bottom: 30px; }
+        .reviewer-profile { width: 50px; height: 50px; border-radius: 50%; background-color: #ddd; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #666; }
+        .review-content h4 { margin: 0 0 5px 0; }
+        .stars { color: #f5c518; margin-bottom: 8px; font-size: 14px; }
+        .review-date { color: #999; font-size: 12px; margin-left: 10px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><a href="/" style="text-decoration:none; color:#1273E4;">CaravanShare</a></div>
+        <nav>
+            <ul>
+                <li><a href="/">홈</a></li>
+                {% if user and user.is_host %}
+                <li><a href="{{ url_for('host_dashboard') }}" style="color:#007bff; font-weight:bold;">호스트 대시보드</a></li>
+                {% endif %}
+                <li><a href="/inquiry/list">고객센터</a></li> 
+            </ul>
+        </nav>
+        
+        <div class="auth-buttons">
+            {% if user and not user.is_host %}
+            <form method="POST" action="{{ url_for('become_host') }}" style="display:inline; margin-right: 15px;">
+                <button type="submit" class="btn-signup" style="background:#007bff;">호스트 신청</button>
+            </form>
+            {% endif %}
+
+            {% if user %}
+                <span class="user-welcome">{{ user.name }}님</span>
+                <button onclick="location.href='{{ url_for('my_bookings') }}'" class="btn-login">내 예약</button>
+                <button onclick="location.href='{{ url_for('logout') }}'" class="btn-signup btn-logout">로그아웃</button>
+            {% else %}
+                <button onclick="location.href='{{ url_for('login') }}'" class="btn-login">로그인</button>
+                <button onclick="location.href='{{ url_for('signup') }}'" class="btn-signup">회원가입</button>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="detail-container">
+        <div class="content-area">
+            
+            <img src="{{ url_for('static', filename='images/caravan-' ~ caravan.id ~ '.jpg') }}" class="caravan-img" alt="카라반 이미지">
+            
+            <div class="info-header">
+                <h1>{{ caravan.name }}</h1>
+                <p class="location"><i class="fas fa-map-marker-alt"></i> {{ caravan.location }}</p>
+            </div>
+
+            <div class="facility-list">
+                <div class="facility-item"><i class="fas fa-wifi fa-2x"></i><span>와이파이</span></div>
+                <div class="facility-item"><i class="fas fa-parking fa-2x"></i><span>무료 주차</span></div>
+                <div class="facility-item"><i class="fas fa-fire fa-2x"></i><span>바베큐</span></div>
+                <div class="facility-item"><i class="fas fa-swimmer fa-2x"></i><span>수영장</span></div>
+            </div>
+
+            <div class="description">
+                <h3>숙소 소개</h3>
+                <p>자연 속에서 즐기는 럭셔리한 캠핑 경험. {{ caravan.max_people }}인까지 수용 가능한 쾌적한 공간에서 잊지 못할 추억을 만들어보세요. 깨끗한 침구와 개별 화장실이 구비되어 있습니다.</p>
+            </div>
+
+            <div class="reviews-section">
+                <h3><i class="fas fa-star" style="color: #f5c518;"></i> 4.8 후기 (12개)</h3>
+                
+                <div class="review-card">
+                    <div class="reviewer-profile">JD</div>
+                    <div class="review-content">
+                        <h4>김철수 <span class="review-date">2024.10.15</span></h4>
+                        <div class="stars">★★★★★</div>
+                        <p>진짜 인생 카라반이었습니다! 시설도 너무 깨끗하고 사장님도 친절하세요.</p>
+                    </div>
+                </div>
+
+                <div class="review-card">
+                    <div class="reviewer-profile">YL</div>
+                    <div class="review-content">
+                        <h4>이영희 <span class="review-date">2024.09.20</span></h4>
+                        <div class="stars">★★★★☆</div>
+                        <p>위치는 정말 좋은데 밤에 약간 추웠어요. 그래도 불멍하기엔 최고!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="booking-area">
+            <div class="sticky-box">
+                <span class="price-tag">₩{{ "{:,}".format(caravan.price_per_day) }} / 박</span>
+                <form action="{{ url_for('book_caravan', caravan_id=caravan.id) }}" method="POST">
+                    <label>체크인</label>
+                    <input type="date" name="start_date" required>
+                    <label>체크아웃</label>
+                    <input type="date" name="end_date" required>
+                    <button type="submit" class="btn-book">예약 요청하기</button>
+                </form>
+                <p style="font-size: 12px; color: #888; text-align: center; margin-top: 10px;">선결제 시스템이며, 예약 확정 시 바로 잔액에서 차감됩니다.</p>
+            </div>
+        </div>
+    </div>
+    
+    <footer style="text-align: center; padding: 40px; background: #333; color: white; margin-top: 50px;">
+        <p>&copy; 2025 CaravanShare. All rights reserved.</p>
+    </footer>
+</body>
+</html>
